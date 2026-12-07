@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e1065">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Study Time</title>
+<style>
+:root{--bg:#f5f3ff;--card:#fff;--text:#1e1b4b;--muted:#6b7280;--line:#e5e7eb;--acc:#7c3aed;--red:#dc2626;--hd:#2e1065;--today:#ede9fe;--sh:0 1px 3px rgba(30,27,75,.08),0 6px 16px rgba(30,27,75,.05)}
+:root[data-theme=dark]{--bg:#0f0a1f;--card:#1a1330;--text:#ede9fe;--muted:#a1a1c0;--line:#2e2548;--acc:#8b5cf6;--red:#f87171;--hd:#150d2e;--today:#2a1f4d;--sh:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font-family:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:var(--hd);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.b1{display:flex;align-items:center;gap:8px;max-width:520px;margin:0 auto;padding:12px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#8b5cf6,#22d3ee);display:grid;place-items:center;font-size:19px}
+h1{font-size:18px;margin:0;line-height:1.1}.ttl{flex:1}.ttl small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.ib{width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:18px}
+#menu{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 58px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);min-width:240px;padding:6px;display:none;z-index:30}
+#menu.on{display:block}#menu button{display:block;width:100%;text-align:left;padding:12px;border:0;background:none;color:var(--text);font-size:15px;border-radius:8px}
+#menu button:active{background:var(--bg)}#menu .dg{color:var(--red)}#menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+#menu small{display:block;padding:6px 12px 2px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+main{max-width:520px;margin:0 auto;padding:14px 14px calc(40px + env(safe-area-inset-bottom,0px))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+.muted{color:var(--muted);font-size:13px}.center{text-align:center}.h2{font-weight:700;font-size:15px;margin-bottom:10px}
+.top2{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.subs{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);border-radius:22px;font-size:15px;font-weight:600}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}.chip.on i{box-shadow:0 0 0 2px #fff}
+.chip.add{color:var(--acc);border-style:dashed;background:none}
+.clock{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px;margin:6px 0 2px}
+.go{width:100%;height:62px;margin-top:16px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-size:20px;font-weight:700}.go.on{background:var(--red)}
+.trow{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:15px;border-top:1px solid var(--line)}.trow .sn{flex:1}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.empty{text-align:center;color:var(--muted);padding:10px;font-size:14px}
+details{border-top:1px solid var(--line)}details.today{background:var(--today);border-radius:10px;border-top-color:transparent}
+summary{display:grid;grid-template-columns:92px 1fr 64px;gap:10px;align-items:center;padding:13px 8px;font-size:14px;list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+.bar{height:8px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:5px;transition:width .4s}
+.tot{text-align:right;font-weight:700;color:var(--acc);font-size:13px}
+.ed{padding:0 8px 12px}.ed label{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}
+input.num,.dbox input,.lbox input{font-family:inherit}
+.ed input{width:90px;margin-left:auto;height:40px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px}
+.ed input:focus,.dbox input:focus{outline:2px solid var(--acc);border-color:transparent}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1e293b;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;display:none;gap:14px;align-items:center;z-index:140;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap}
+#toast button{background:none;border:0;color:#c4b5fd;font-weight:700;font-size:14px}
+#lock{position:fixed;inset:0;z-index:100;background:var(--hd);display:none;place-items:center;padding:24px;color:#fff}
+.lbox{width:100%;max-width:340px;text-align:center}.lbox .logo{width:64px;height:64px;font-size:32px;margin:0 auto 14px;border-radius:18px}
+.lbox h2{margin:0 0 6px}.lbox p{margin:0 0 16px;opacity:.75;font-size:14px}
+.lbox input{width:100%;height:50px;margin-bottom:10px;border:1px solid #4c3a8a;border-radius:12px;background:#22174a;color:#fff;padding:0 14px;font-size:17px;text-align:center}
+.lbox button{width:100%;height:50px;border:0;border-radius:12px;background:#8b5cf6;color:#fff;font-size:17px;font-weight:700}
+#lerr{color:#fca5a5;font-size:13px;min-height:18px;margin-bottom:6px}
+#dlg{position:fixed;inset:0;z-index:120;background:rgba(15,10,31,.6);display:none;place-items:center;padding:24px}
+.dbox{width:100%;max-width:340px;background:var(--card);color:var(--text);border-radius:18px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.dbox h3{margin:0 0 6px;font-size:18px}.dbox p{margin:0 0 8px;color:var(--muted);font-size:14px}
+.dbox input{width:100%;height:46px;margin:8px 0 4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);padding:0 12px;font-size:16px}
+.dbt{display:flex;gap:10px;margin-top:14px}.dbt button{flex:1;height:46px;border:0;border-radius:10px;font-size:15px;font-weight:700;background:var(--line);color:var(--text)}
+.dbt button:last-child{background:var(--acc);color:#fff}.dbt button.dg{background:var(--red);color:#fff}
+</style>
+</head>
+<body>
+<header><div class="b1"><div class="logo">📚</div><div class="ttl"><h1>Study Time</h1><small id="st">Starting…</small></div><button class="ib" id="sv" aria-label="Save">💾</button><button class="ib" id="mb" aria-label="Menu">⋮</button></div></header>
+<div id="menu"></div>
+<main id="view"></main>
+<div id="toast"></div><div id="lock"></div><div id="dlg"></div>
+<input type="file" id="imp" accept=".json,application/json" style="display:none">
+<script>
+const $=s=>document.querySelector(s),p2=n=>String(n).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=(y,m,d)=>y+'-'+p2(m+1)+'-'+p2(d),isoOf=t=>{const d=new Date(t);return iso(d.getFullYear(),d.getMonth(),d.getDate())};
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const PAL=['#7c3aed','#ef4444','#10b981','#f59e0b','#06b6d4','#ec4899','#3b82f6','#84cc16'];
+const view=$('#view'),D={};let weekKeys=[];
+
+/* ---- Permanent database (IndexedDB) ---- */
+const DB={db:null,open(){return new Promise((ok,no)=>{const r=indexedDB.open('study-time-app',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;ok()};r.onerror=()=>no(r.error)})},
+get(k){return new Promise(ok=>{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()})},
+set(k,v){return new Promise(ok=>{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(JSON.parse(JSON.stringify(v)),k);t.oncomplete=()=>ok(true);t.onerror=()=>ok(false)})}};
+let pend=new Set(),tm;
+const setSt=t=>$('#st').textContent=t;
+function save(k){pend.add(k);setSt('Saving…');clearTimeout(tm);tm=setTimeout(flush,250)}
+async function flush(){const ks=[...pend];pend.clear();if(!ks.length)return;const ok=(await Promise.all(ks.map(k=>DB.set(k,D[k])))).every(Boolean);setSt(ok?'✓ Auto-saved '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'⚠ Could not save')}
+function saveNow(){pend.add('study');flush().then(()=>toast('Saved ✓'))}
+let tt;function toast(m,u){const t=$('#toast');t.innerHTML='<span>'+esc(m)+'</span>'+(u?'<button id="tu">Undo</button>':'');t.style.display='flex';if(u)$('#tu').onclick=()=>{u();t.style.display='none'};clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',u?6000:1800)}
+
+/* ---- Dialogs (no browser pop-ups) ---- */
+function askDialog(o){return new Promise(res=>{const L=$('#dlg');L.innerHTML='<div class="dbox"><h3>'+esc(o.title)+'</h3>'+(o.msg?'<p>'+esc(o.msg)+'</p>':'')+(o.input?'<input id="dv" type="'+(o.type||'text')+'" value="'+esc(o.value||'')+'" placeholder="'+esc(o.ph||'')+'" autocomplete="off">':'')+(o.inputs?o.inputs.map(x=>'<input class="dvs" type="password" placeholder="'+esc(x)+'" autocomplete="off">').join(''):'')+'<div class="dbt"><button id="dn">Cancel</button><button id="dy"'+(o.danger?' class="dg"':'')+'>'+(o.ok||'OK')+'</button></div></div>';L.style.display='grid';
+const close=v=>{L.style.display='none';L.innerHTML='';res(v)};$('#dn').onclick=()=>close(null);$('#dy').onclick=()=>close(o.inputs?[...L.querySelectorAll('.dvs')].map(i=>i.value):o.input?$('#dv').value:true);
+L.onkeydown=e=>{if(e.key==='Enter')$('#dy').click();if(e.key==='Escape')close(null)};if(o.input||o.inputs)setTimeout(()=>L.querySelector('input').focus(),30)})}
+function undoable(msg,fn){const snap=JSON.stringify(D.study);fn();save('study');render();toast(msg,()=>{D.study=JSON.parse(snap);save('study');render()})}
+async function danger(q,msg,fn){if(await askDialog({title:q,ok:'Yes, do it',danger:1}))undoable(msg,fn)}
+
+/* ---- Password lock ---- */
+async function hash(p,salt){const e=new TextEncoder().encode(salt+p);if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',e);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(const c of e)h=(h*33^c)>>>0;return String(h)}
+function showLock(mode){const L=$('#lock'),s=mode=='setup';L.style.display='grid';$('#menu').classList.remove('on');
+L.innerHTML='<div class="lbox"><div class="logo">📚</div><h2>Study Time</h2><p>'+(s?'Create a password to protect your data':'Enter your password to continue')+'</p><input id="pw" type="password" placeholder="Password" autocomplete="off">'+(s?'<input id="pw2" type="password" placeholder="Confirm password" autocomplete="off">':'')+'<div id="lerr"></div><button id="lgo">'+(s?'Create password':'Unlock')+'</button></div>';
+const go=async()=>{const a=$('#pw').value,err=m=>$('#lerr').textContent=m;
+if(s){if(a.length<4)return err('Use at least 4 characters.');if(a!==$('#pw2').value)return err('Passwords do not match.');const salt=Math.random().toString(36).slice(2);D.auth={salt,hash:await hash(a,salt)};await DB.set('auth',D.auth)}
+else if(await hash(a,D.auth.salt)!==D.auth.hash)return err('Wrong password. Try again.');
+L.style.display='none';L.innerHTML='';render()};
+$('#lgo').onclick=go;L.onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>$('#pw').focus(),50)}
+async function chPw(){
+const cur=await askDialog({title:'Change password',msg:'First enter your current password.',input:1,type:'password',ok:'Next'});if(cur===null)return;
+if(await hash(cur,D.auth.salt)!==D.auth.hash)return toast('Current password is wrong');
+const v=await askDialog({title:'New password',msg:'Use at least 4 characters. Enter it twice to confirm.',inputs:['New password','Confirm new password'],ok:'Save'});if(!v)return;
+if(v[0].length<4)return toast('Password is too short (min 4)');if(v[0]!==v[1])return toast('Passwords do not match');
+const salt=Math.random().toString(36).slice(2);D.auth={salt,hash:await hash(v[0],salt)};await DB.set('auth',D.auth);toast('Password changed ✓')}
+let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();flush()}else if(D.auth&&hid&&Date.now()-hid>120000&&$('#lock').style.display!=='grid')showLock('login')});
+addEventListener('pagehide',flush);
+
+/* ---- Backup / theme ---- */
+function exportData(){const b=new Blob([JSON.stringify({app:'study-time-app',v:1,study:D.study})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='study-time-backup-'+isoOf(Date.now())+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded ✓')}
+$('#imp').onchange=function(){const f=this.files[0];this.value='';if(!f)return;f.text().then(async t=>{const j=JSON.parse(t);if(!j.study||!Array.isArray(j.study.subjects))throw 0;if(!await askDialog({title:'Restore backup?',msg:'This replaces all current data with the backup.',ok:'Restore',danger:1}))return;D.study=fixStudy(j.study);save('study');render();toast('Backup restored ✓')}).catch(()=>toast('Invalid backup file'))};
+function theme(){D.theme=document.documentElement.dataset.theme=='dark'?'light':'dark';applyTheme();DB.set('theme',D.theme)}
+function applyTheme(){document.documentElement.dataset.theme=D.theme;document.querySelector('meta[name=theme-color]').content=D.theme=='dark'?'#150d2e':'#2e1065'}
+
+/* ---- Menu ---- */
+let MI=[];
+function openMenu(){MI=[];const add=(l,f,dg)=>{MI.push(f);return'<button data-m="'+(MI.length-1)+'"'+(dg?' class="dg"':'')+'>'+l+'</button>'};
+$('#menu').innerHTML='<small>Subjects</small>'+add('➕ Add subject',addSub)+add('✏ Rename selected subject',renSub)+add('🗑 Delete selected subject',delSub,1)+'<hr><small>Timer</small>'+add('💾 Save now',saveNow)+add('⏹ Discard running timer',()=>{if(!D.study.run)return toast('No timer is running');danger('Discard the running session?','Session discarded',()=>D.study.run=null)},1)+add('♻ Reset everything',()=>danger('Reset ALL study data and subjects?','Everything reset',()=>D.study=newStudy()),1)+'<hr><small>App</small>'+add('⬇ Backup (download)',exportData)+add('⬆ Restore backup',()=>$('#imp').click())+add('🌓 Switch theme',theme)+add('🔑 Change password',chPw)+add('🔒 Lock now',()=>showLock('login'));
+$('#menu').classList.toggle('on')}
+$('#mb').onclick=openMenu;$('#sv').onclick=saveNow;
+$('#menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#menu').classList.remove('on');MI[+b.dataset.m]()};
+document.addEventListener('click',e=>{if(!e.target.closest('#menu,#mb'))$('#menu').classList.remove('on')});
+
+/* ---- Study logic ---- */
+const newStudy=()=>({days:{},subjects:[],sel:'',run:null});
+function fixStudy(o){const s=Object.assign(newStudy(),o||{});if(!Array.isArray(s.subjects))s.subjects=[];if(!s.days||typeof s.days!='object')s.days={};if(s.run&&typeof s.run!='object')s.run=null;if(!s.subjects.some(x=>x.id==s.sel))s.sel=s.subjects.length?s.subjects[0].id:'';return s}
+const subj=id=>D.study.subjects.find(x=>x.id==id);
+const hm=s=>{s=Math.round(s);if(s<=0)return'0m';const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'m':m?m+'m':'<1m'};
+const nextMid=t=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()};
+function liveD(k){const o=Object.assign({},D.study.days[k]),r=D.study.run;if(r){let t=r.t;const n=Date.now();while(t<n){const e=Math.min(n,nextMid(t));if(isoOf(t)==k)o[r.s]=(o[r.s]||0)+(e-t)/1000;t=e}}return o}
+const liveT=k=>Object.values(liveD(k)).reduce((a,b)=>a+b,0);
+function closeRun(){const r=D.study.run;if(!r)return;let t=r.t;const n=Date.now();while(t<n){const e=Math.min(n,nextMid(t)),k=isoOf(t),o=D.study.days[k]||(D.study.days[k]={});o[r.s]=(o[r.s]||0)+Math.round((e-t)/1000);t=e}D.study.run=null}
+function toggleTimer(){const s=D.study;if(s.run)closeRun();else{if(!subj(s.sel))return toast('Add a subject first');s.run={t:Date.now(),s:s.sel}}save('study');sAll()}
+function pickSub(id){const s=D.study;if(s.run&&s.run.s!=id){closeRun();s.run={t:Date.now(),s:id}}s.sel=id;save('study');sAll()}
+async function addSub(){const n=((await askDialog({title:'New subject',input:1,ph:'e.g. Maths',ok:'Add'}))||'').trim();if(!n)return;const s=D.study;if(s.subjects.some(x=>x.name.toLowerCase()==n.toLowerCase()))return toast('That subject already exists');const x={id:'s'+Date.now().toString(36),name:n,color:PAL[s.subjects.length%PAL.length]};s.subjects.push(x);if(!s.run)s.sel=x.id;save('study');sAll()}
+async function renSub(){const x=subj(D.study.sel);if(!x)return toast('Select a subject first');const n=((await askDialog({title:'Rename subject',input:1,value:x.name,ok:'Save'}))||'').trim();if(n){x.name=n;save('study');sAll()}}
+function delSub(){const x=subj(D.study.sel);if(!x)return toast('Select a subject first');danger('Delete "'+x.name+'" and all its study time?','Subject deleted',()=>{const s=D.study;for(const k in s.days){delete s.days[k][x.id];if(!Object.keys(s.days[k]).length)delete s.days[k]}if(s.run&&s.run.s==x.id)s.run=null;s.subjects=s.subjects.filter(y=>y.id!=x.id);s.sel=s.subjects.length?s.subjects[0].id:''})}
+
+/* ---- Screen ---- */
+function render(){view.innerHTML='<div class="card"><div class="h2">Subject</div><div class="subs" id="subs"></div></div>'+
+'<div class="card center"><div class="muted" id="state"></div><div class="clock" id="clock">00:00:00</div><div class="muted">total today on this subject</div><button class="go" id="go"></button></div>'+
+'<div class="card"><div class="top2"><div class="h2" style="margin:0">Today</div><b id="tdT">0m</b></div><div id="tby"></div></div>'+
+'<div class="card"><div class="h2">Last 7 days</div><div id="drows"></div><div class="muted" style="margin-top:8px">Tap a day to check or correct minutes per subject.</div></div>';sAll()}
+function sAll(){if(!$('#subs'))return;const s=D.study;$('#subs').innerHTML=s.subjects.map(x=>'<button class="chip'+(x.id==s.sel?' on':'')+'" data-sub="'+x.id+'" style="--c:'+x.color+'"><i></i>'+esc(x.name)+'</button>').join('')+'<button class="chip add" id="addSub">+ Add subject</button>';sRows();sDyn()}
+function sRows(){const T=new Date(),sb=D.study.subjects;weekKeys=[];let h='';
+for(let i=0;i<7;i++){const dt=new Date(T.getFullYear(),T.getMonth(),T.getDate()-i),k=isoOf(dt),o=D.study.days[k]||{};weekKeys.push(k);
+h+='<details id="r'+k+'"'+(i==0?' class="today"':'')+'><summary><span>'+(i==0?'Today':i==1?'Yesterday':DN[dt.getDay()]+' '+dt.getDate()+' '+MN[dt.getMonth()])+'</span><div class="bar"><i></i></div><span class="tot"></span></summary><div class="ed">'+(sb.length?sb.map(x=>'<label><span class="dot" style="background:'+x.color+'"></span>'+esc(x.name)+'<input class="num" type="text" inputmode="numeric" maxlength="4" placeholder="0" value="'+(Math.round((o[x.id]||0)/60)||'')+'" data-day="'+k+'" data-sub="'+x.id+'"> min</label>').join(''):'<div class="muted">Add a subject first.</div>')+'</div></details>'}
+$('#drows').innerHTML=h;rowsDay=isoOf(T)}
+let rowsDay='';
+function sDyn(){if(!$('#clock'))return;const s=D.study,r=s.run,T0=isoOf(new Date());if(rowsDay!==T0)return sRows(),sDyn();
+const sb=subj(s.sel),td=liveD(T0),e=sb?Math.floor(td[sb.id]||0):0;
+$('#clock').textContent=p2(Math.floor(e/3600))+':'+p2(Math.floor(e%3600/60))+':'+p2(e%60);
+$('#state').textContent=r?'● Studying '+((subj(r.s)||{}).name||''):sb?sb.name+' (stopped)':'Add a subject to begin';
+$('#go').textContent=r?'⏹ Stop':'▶ Start';$('#go').className='go'+(r?' on':'');
+$('#tdT').textContent=hm(Object.values(td).reduce((a,b)=>a+b,0));
+$('#tby').innerHTML=s.subjects.length?s.subjects.map(x=>'<div class="trow"><span class="dot" style="background:'+x.color+'"></span><span class="sn">'+esc(x.name)+'</span><b>'+hm(td[x.id]||0)+'</b></div>').join(''):'<div class="empty">No subjects yet. Tap “+ Add subject” to begin.</div>';
+const vs=weekKeys.map(liveT),mx=Math.max(1,...vs);weekKeys.forEach((k,i)=>{const el=document.getElementById('r'+k);if(!el)return;el.querySelector('.tot').textContent=vs[i]?hm(vs[i]):'–';el.querySelector('.bar i').style.width=(vs[i]/mx*100)+'%'})}
+setInterval(sDyn,1000);
+
+/* ---- Events ---- */
+view.addEventListener('keydown',e=>{if(e.target.classList.contains('num')&&e.key.length==1&&!/\d/.test(e.key)&&!e.ctrlKey&&!e.metaKey)e.preventDefault()});
+view.addEventListener('input',e=>{const t=e.target;if(t.classList.contains('num')){const c=t.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'');if(c!==t.value)t.value=c}});
+view.addEventListener('change',e=>{const t=e.target;if(!t.dataset.day)return;const k=t.dataset.day,m=Math.max(0,+t.value||0),o=D.study.days[k]||(D.study.days[k]={});if(m)o[t.dataset.sub]=m*60;else delete o[t.dataset.sub];if(!Object.keys(o).length)delete D.study.days[k];save('study');sDyn()});
+view.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='go')toggleTimer();else if(b.id=='addSub')addSub();else if(b.dataset.sub)pickSub(b.dataset.sub)});
+
+/* ---- Start ---- */
+(async function(){
+try{await DB.open()}catch(e){setSt('⚠ Storage unavailable');toast('Storage is blocked, data cannot be saved')}
+D.study=fixStudy(await DB.get('study'));D.auth=await DB.get('auth');
+D.theme=(await DB.get('theme'))||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');applyTheme();
+DB.set('study',D.study);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+setSt('✓ Auto-save is on');showLock(D.auth?'login':'setup');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
